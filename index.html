@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="茶饮配方速查：点品名即可查看配方与热饮备注。">
+<link rel="icon" href="data:,">
+<title>茶饮配方助手</title>
+<style>
+  :root{
+    --bg:#f4f6f4; --card:#ffffff; --ink:#1f2a22; --ink-2:#5a6a5f; --ink-3:#8a978d;
+    --line:#e2e8e2; --green:#1d7a45; --green-deep:#0f4d2a; --blue:#2f7fe0;
+    --shadow:0 6px 20px rgba(20,50,32,.08); --shadow-sm:0 2px 8px rgba(20,50,32,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:920px;margin:0 auto;padding:0 14px 40px}
+
+  /* 顶部标题 */
+  .head{text-align:center;padding:26px 0 6px}
+  .head h1{
+    margin:0;font-size:clamp(26px,6vw,34px);letter-spacing:.06em;font-weight:800;color:var(--green-deep);
+  }
+  .head p{margin:6px 0 0;color:var(--ink-3);font-size:13.5px}
+
+  /* 搜索 + 分类（吸顶，方便随时查） */
+  .toolbar{
+    position:sticky;top:0;z-index:40;margin:12px -14px 0;padding:10px 14px 10px;
+    background:rgba(244,246,244,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  }
+  .search-box{
+    display:flex;align-items:center;gap:9px;background:var(--card);
+    border:1.5px solid var(--line);border-radius:999px;padding:0 8px 0 17px;box-shadow:var(--shadow-sm);
+    min-height:50px;
+  }
+  .search-box:focus-within{border-color:var(--green)}
+  .search-box svg{flex:none;color:var(--ink-3)}
+  .search-box input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;height:48px;color:var(--ink)}
+  .search-box input::placeholder{color:var(--ink-3)}
+  .search-box input::-webkit-search-cancel-button{display:none}
+  .clear-btn{
+    flex:none;width:36px;height:36px;border:0;border-radius:50%;background:#e7f2e9;
+    color:var(--green-deep);font-size:16px;line-height:1;display:none;align-items:center;justify-content:center;
+  }
+  .clear-btn.show{display:flex}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .tag-btn{
+    min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--card);color:var(--ink-2);font-size:15px;font-weight:600;
+  }
+  .tag-btn.active{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
+  .count-line{margin:14px 2px 10px;color:var(--ink-3);font-size:13.5px}
+  .count-line b{color:var(--ink-2)}
+
+  /* 系列色块 */
+  .block{border-radius:20px;padding:16px 14px 14px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+  .block-head{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
+  .block-bar{flex:none;width:5px;height:22px;border-radius:3px}
+  .block-head h2{margin:0;font-size:19px;font-weight:800;letter-spacing:.03em}
+  .block-head .n{color:var(--ink-3);font-size:13px;font-weight:600}
+  .btn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  @media (max-width:379px){.btn-grid{grid-template-columns:repeat(3,1fr)}}
+  @media (min-width:768px){.btn-grid{grid-template-columns:repeat(6,1fr)}}
+  .item-btn{
+    position:relative;min-height:54px;padding:9px 6px;border:0;border-radius:13px;background:#fff;
+    font-size:14.5px;font-weight:600;line-height:1.35;color:var(--ink);
+    box-shadow:0 1px 4px rgba(20,50,32,.07);word-break:break-all;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+  }
+  .item-btn:active{transform:scale(.97);background:#f0f7f1}
+  .new-badge{
+    position:absolute;top:-6px;right:-4px;background:var(--blue);color:#fff;
+    font-size:10.5px;font-weight:800;line-height:1;padding:3px 6px;border-radius:999px;
+    box-shadow:0 2px 6px rgba(47,127,224,.4);
+  }
+  .empty{
+    text-align:center;padding:52px 20px;background:var(--card);border:1px dashed var(--line);
+    border-radius:20px;color:var(--ink-2);
+  }
+  .empty .big{font-size:19px;font-weight:800;color:var(--ink);margin-bottom:6px}
+  .empty button{
+    margin-top:16px;min-height:44px;padding:0 22px;border:0;border-radius:999px;
+    background:var(--green);color:#fff;font-weight:700;
+  }
+
+  /* 速记口诀 + 底部小字 */
+  .mnemonic{
+    margin-top:22px;background:#fff8e6;border:1.5px dashed #e3c878;border-radius:18px;
+    padding:16px 18px;box-shadow:var(--shadow-sm);
+  }
+  .mnemonic h2{margin:0 0 8px;font-size:16px;font-weight:800;color:#8a6414}
+  .mnemonic p{margin:0;font-size:17px;font-weight:700;line-height:1.75;letter-spacing:.02em}
+  .foot-note{margin:20px 6px 0;text-align:center;color:var(--ink-3);font-size:12.5px;line-height:1.8}
+
+  /* 详情弹窗：居中白卡 + 分色条 */
+  .overlay{
+    position:fixed;inset:0;z-index:80;background:rgba(16,32,22,.5);
+    display:none;align-items:center;justify-content:center;
+    padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  }
+  .overlay.open{display:flex}
+  .detail-wrap{
+    width:100%;max-width:560px;max-height:100%;
+    display:flex;flex-direction:column;align-items:center;gap:18px;
+  }
+  .sheet{
+    background:#fff;width:100%;max-height:calc(100dvh - 140px);overflow-y:auto;
+    border-radius:22px;box-shadow:0 18px 48px rgba(0,0,0,.24);
+    padding:26px 22px 22px;animation:pop .22s ease;
+  }
+  @keyframes pop{from{transform:scale(.96) translateY(10px);opacity:.5}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+  .sheet h2{
+    margin:0;text-align:center;font-size:27px;font-weight:800;line-height:1.3;word-break:break-all;
+  }
+  .sheet-divider{border:0;border-top:1px solid var(--line);margin:18px 0 16px}
+  .bar{
+    border-radius:14px;padding:15px 18px;margin-top:12px;
+    font-size:20px;font-weight:700;line-height:1.6;word-break:break-all;
+  }
+  .bar:first-of-type{margin-top:0}
+  .bar .bar-label{font-weight:800}
+  .bar-ice{background:#e3f0fd;color:#174a7c}
+  .bar-hot{background:#fde8ef;color:#8c2447}
+  .bar-bubble{background:#efe7fb;color:#4d2f82}
+  .return-btn{
+    flex:none;min-width:168px;min-height:52px;padding:0 34px;border:0;border-radius:999px;
+    background:#fff;color:var(--green-deep);font-size:17px;font-weight:800;
+    box-shadow:0 8px 24px rgba(0,0,0,.22);
+  }
+  .return-btn:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <h1>茶饮配方助手</h1>
+    <p id="head-sub">点品名即可查看配方</p>
+  </header>
+
+  <div class="toolbar">
+    <label class="search-box">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="search" type="search" placeholder="搜索配方名称..." autocomplete="off" aria-label="搜索配方名称">
+      <button class="clear-btn" id="clear-search" type="button" aria-label="清空搜索">✕</button>
+    </label>
+    <nav class="tags" id="tags" aria-label="分类标签"></nav>
+  </div>
+
+  <p class="count-line" id="count-line" aria-live="polite"></p>
+  <main id="blocks"></main>
+  <div class="empty" id="empty" hidden>
+    <div class="big">没找到这一款</div>
+    <div>换个品名关键词，或切回「全部」看看。</div>
+    <button type="button" id="empty-reset">查看全部配方</button>
+  </div>
+
+  <section class="mnemonic">
+    <h2>速记口诀</h2>
+    <p>七百风味、三五四五奶、果汁一百、抹茶五十、牛乳三十、粉圆二、泰奶一五二配红三四。</p>
+  </section>
+
+  <p class="foot-note">一般都是先加糖（有鲜果除外），标毫升的用冰摇壶或奶缸。常温牛奶多50ml。仅供速记使用。</p>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+  <div class="detail-wrap">
+    <div class="sheet">
+      <h2 id="sheet-name"></h2>
+      <hr class="sheet-divider">
+      <div id="sheet-bars"></div>
+    </div>
+    <button class="return-btn" id="sheet-return" type="button">返回</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* 数据照录：系列 -> [品名, 配方, 热饮或备注] */
+var SERIES = [
+{s:"经典和偶见", bg:"#fdf3d3", bar:"#e0a81c", items:[
+["生椰杨枝甘露","西柚+晶球+奶冻底；椰浆100+芒150+茶200+水250","超大：100+200+300+400；入杯搅拌"],
+["标准美式（加浓/深烘）","水上+冰+咖","咖+热水距杯口15mm"],
+["拿铁","奶上+咖+冰","咖+牛奶300/400（燕麦奶400/500）+加热"],
+["丝绒拿铁","丝绒70/100+奶上+冰+咖","咖+70/100丝绒+牛奶350/450"],
+["小黄油美式","水上+黄油70/100+冰+咖（全冰去水不加水）","咖+70/100黄油+热水距杯口15mm"],
+["小黄油拿铁","黄油70/100+奶上+冰+咖","咖+70/100黄油+牛奶350/450"],
+["乳酸菌美式","乳酸菌底+水上+冰+咖","气泡：苏下+12冰+苏+咖"],
+["卡布奇诺","—","咖+牛奶250/350+卡布奇诺蒸汽"],
+["精萃澳瑞白","奶上+冰+咖","咖+牛奶350/450+澳瑞白蒸汽；燕麦奶400/500"],
+["焦糖玛奇朵（香草）","奶上+冰+咖","牛奶300/400+蒸汽+咖+淋糖；燕麦奶400/500"],
+["耶加雪菲美式/拿铁","200水/200奶+咖+冰；特仑苏200+咖+3C+冰","咖+热水；咖+奶250+SOE拿铁蒸汽"]
+]},
+{s:"生椰", bg:"#e2f4df", bar:"#3d9e57", items:[
+["高钾可可椰子水","椰水上+冰+巧50","不可少冰去冰"],
+["高钾抹茶椰子水","椰水上+冰+抹茶50","不可少冰去冰"],
+["双椰/闪椰","椰浆底+椰水上+冰+咖","—"],
+["生椰拿铁","椰浆上+冰+咖","热：咖+350/450椰浆"],
+["生椰丝绒拿铁","丝绒70/100+椰浆上+冰+咖","咖+70/100丝绒+椰浆350/450"],
+["轻椰茉莉拿铁","椰浆下+茶上+冰+咖","轻：下线"],
+["椰青冰萃美式","椰水上+冰+咖","青：椰水"],
+["轻咖椰子水（超大杯）","椰子水+50绿咖+冰","—"]
+]},
+{s:"果类", bg:"#fde7ee", bar:"#e5638c", items:[
+["羽衣轻体果蔬茶","羽衣150/250+茶至250/350+水至350/450","去冰补茶"],
+["葡萄冰萃美式（气泡）","果汁底+苏下+冰+苏+咖","—"],
+["葡萄冰茶","果汁底+水上+冰+茶","—"],
+["苹果C美式/冰茶","果汁底+水上+冰+咖/茶","果汁100+咖/50茶+热水距杯口10mm"],
+["柚C美式/冰茶","果汁底+水上+冰+咖/茶","果汁100+50茶+热水距杯口10mm"],
+["橙C美式/冰茶","果汁底+水上+（美式+2/3片）+冰+咖/茶","果汁100+（美式+2/3片）+咖/50茶+热水距杯口10mm"]
+]},
+{s:"抹茶", bg:"#e6f3d8", bar:"#6aa84f", items:[
+["一杯清抹","水上+冰+抹茶50","抹茶50+直饮水100+热水"],
+["抹茶好喝椰","椰浆上+冰+抹茶","椰浆350+抹茶400+加热"],
+["瑞之抹茶","牛乳30+奶100/150+抹茶150/200+茶300/400+冰","牛乳30+奶100/150+抹茶150/200+茶400/500热"],
+["抹茶丝绒拿铁","70丝绒+水上+冰+抹茶（50）","抹茶50+丝绒70+热水"],
+["抹茶拿铁","牛乳30+奶上+冰+抹茶","牛乳30+奶350+抹茶400+加热"],
+["抹茶奶酪拿铁","奶酪70/100+奶上+冰+抹茶","奶酪70/100+牛奶350/450+抹茶400/500"]
+]},
+{s:"全冰", bg:"#e0eefc", bar:"#4a90d9", items:[
+["全冰经典拿铁","奶下+冰满+咖+冰","不支持少冰去冰"],
+["全冰黑巧美式（香草）","乳基底70/100+巧30+冰+咖+冰","多黑巧60；乳基底：奶酪/厚乳/椰浆"],
+["全冰奶酪美式（香草）","奶酪70/100+冰+咖","—"]
+]},
+{s:"茉莉", bg:"#efe7fb", bar:"#8b6cc9", items:[
+["紫葡萄茉莉冰奶","果汁底+茶中+水上+70/100奶油牛乳+冰","去冰去茶加水"],
+["小苹果茉莉冰奶","果汁底+茶中+水上+70/100奶油牛乳+冰","去冰去茶加水"],
+["茉莉花香拿铁","牛乳30+茶中+奶上+冰+咖","咖+牛乳30+茶250+奶400/500"],
+["茉莉花香美式","水上+咖+冰+茶","茶100+咖+热水距杯口15mm"],
+["鲜萃轻轻茉莉","牛乳30+奶至100/150+茶至300/400+冰","牛乳30+奶至100+茶至400"]
+]},
+{s:"冰沙", bg:"#dff3f5", bar:"#2fa3b0", items:[
+["椰蓝酸奶饮","奶底+椰浆下+蓝丝绒2+16冰4D；晶球2+酸奶底+椰奶冻下","—"],
+["高蛋白椰蓝酸奶饮","奶底+椰浆下+蓝丝绒2+胶原3+16冰4D；晶球2+酸奶底+椰奶冻下","—"],
+["高蛋白芒果椰蓝酸奶饮","牛奶底+椰浆下+蓝2+胶原3+16oz冰4D；晶球2+酸奶底+芒果下","—"],
+["芒果椰蓝酸奶饮","牛奶底+椰浆下+蓝2+16oz冰4D；晶球2+酸奶底+芒果下","—"],
+["香蕉可可酸奶饮（香蕉）","香蕉糖+奶底+巧下+16oz冰4D；燕麦2+酸奶底+香蕉下","—"],
+["高蛋白香蕉可可酸奶饮","香蕉糖+牛奶底+巧下+胶原3+16oz冰4D；燕麦2+酸奶底+香蕉下","—"]
+]},
+{s:"泰奶", bg:"#fdebd3", bar:"#e08a2e", items:[
+["咸法酪泰奶（香草）","泰奶150/200+红茶300/400+冰+牛乳奶盖","泰奶150/200+红茶400/500+加热+奶盖"],
+["经典泰奶（香草）","泰奶150/200+红茶300/400+冰","泰奶150/200+红茶至400/500"],
+["泰奶鸳鸯拿铁（香草）","泰奶底+奶上+冰+咖","咖+泰奶100+奶至400"],
+["黑糖珍珠泰奶（香草）","粉圆1+泰奶150/200+红茶300/400+冰","粉圆1+泰奶150/200+红茶400/500"]
+]},
+{s:"珍珠", bg:"#f7e8d8", bar:"#b07a3f", items:[
+["经典珍珠奶茶（按需加咖）","粉圆2+70/100丝绒+奶至100/150+红茶200/300","粉圆2+70/100丝绒+奶至100/150+红茶300/400"],
+["小黄油珍珠奶茶","粉圆2+咖+70/100黄油+奶至100/150+红茶200/300","粉圆2+咖+70/100黄油+奶至100/150+红茶300/400"],
+["黑糖珍珠牛乳","粉圆2+奶至200/300+冰","粉圆2+奶至300/400+加热"],
+["黑糖珍珠可可","粉圆1+奶酪70/100+巧70/100+奶至300/400+冰","粉圆1+奶酪70/100+巧70/100+奶至400/500+加热10mm"]
+]},
+{s:"新品", bg:"#e3f0fd", bar:"#2f7fe0", isNew:true, items:[
+["草莓慕斯拿铁","草莓糖+草莓1+牛乳30+奶上+冰15/20+咖+奶油2.5","草莓糖+草莓1+咖+牛乳30+奶350/450+加热15/10+奶油1.5"],
+["草莓抹茶拿铁","草莓2/3+奶上+奶油牛乳70/100+冰15/20+抹茶30","—"],
+["草莓珍珠奶茶","珍珠1+草莓1+茉莉中+奶上+奶油牛乳70/100+冰","珍珠1+草莓1+奶油牛乳70/100+茉莉70/100+奶350/450"],
+["香蕉可可奶","香蕉糖+燕麦2+香蕉底；奶酪70/100+巧70/100+奶至200/300+冰","香蕉糖+香蕉100；奶酪70/100+巧70/100+奶至350/450+加热10"],
+["褚橙拿铁","橙糖+丝绒70/100+奶上+冰15/20+咖","橙糖+咖+丝绒70/100+奶350/450+加热10"],
+["橙C茉莉冰奶","橙子底+茉莉中+水上+奶油牛乳70+冰","去茶加水"],
+["冬至五养拿铁","芝麻上+冰15/20+咖","咖+芝麻400/500+加热10mm"],
+["冬至五养木薯炖奶","木薯3+粉圆1+晶条1+银耳1+桃胶1+奶30+芝麻至150+冰10","木薯3+粉圆1+晶条1+银耳1+桃胶1+奶30+芝麻至250+加热10"],
+["云南白美式","水上+牛乳30+冰15mm+咖","咖+30牛乳+热水15mm"],
+["茶会·浓欧蕾（香草）","香草糖浆+液体奶酪70+奶至底+水上+冰20mm+咖","香草糖浆+咖+液体奶酪70+奶30+热水"],
+["茶会·朗姆欧蕾（朗姆）","朗姆糖浆+液体奶酪70+奶至底+水上+冰20mm+咖","朗姆糖浆+咖+液体奶酪70+奶30+热水"]
+]},
+{s:"比较新", bg:"#fde8f0", bar:"#d94f7e", isNew:true, items:[
+["巴拿拿拿铁（香蕉）","香蕉糖+牛乳30+奶上+冰15/20+咖","香蕉糖+咖+牛乳30+奶350/450+加热10mm"],
+["云南深烘美式","水上+冰+咖","咖+热水距杯口15mm"],
+["云南深烘拿铁","奶上+咖+冰","咖+奶至350/450+加热10mm"],
+["苹果肉桂美式（肉桂）","苹果底+水上+橙2/3+冰15/20+咖","橙2/3+苹果底+咖+热水15mm"],
+["可可黑巧（海盐焦糖）","奶酪70/100+巧70/100+奶上+冰20mm+可奶盖+粉","奶酪70/100+巧70/100+奶350/450+加热+可奶盖10mm+粉"],
+["可可黑巧美式（香草）","奶酪70/100+巧70/100+水上+冰20mm+咖","咖+奶酪70/100+巧70/100+热水15mm"],
+["可可黑巧拿铁","黄油70/100+巧70/100+奶上+咖+冰20mm+可奶盖+粉","咖+黄油70/100+巧70/100+奶350/450+加热20+可奶盖10+粉"],
+["紫苏桃气泡美式","桃丁1+蜜桃底+苏下+冰+苏+咖","—"],
+["木薯桃胶炖奶","木薯3+粉圆1+晶条1+银耳1+桃胶1+奶至150+冰10mm","木薯3+粉圆1+晶条1+银耳1+桃胶1+奶至250热10mm"],
+["小轻酪美式（香草）","香草糖浆+水上+奶酪70/100+冰+咖","咖+奶酪70/100+热水15mm"],
+["小黄油曲奇拿铁","黑黄油70/100+奶上+搅拌+咖+冰20mm+牛乳奶盖","咖+黑黄油70/100+奶350/450+加热+牛乳奶盖10mm"],
+["每日乳酸菌冰茶","乳酸菌底+水上+冰+茉莉花茶","—"],
+["秋山楂美式1122","柠檬2/3捶3+果汁底+水上+冰+咖","气泡：柠檬2/3捶3+果汁底+苏下+12/16冰+苏+咖"],
+["秋山楂茉莉冰奶1122","果汁底+茶中+水上+奶油牛乳70/100+冰","去茶底加水"],
+["小奶酪拿铁","奶酪70/100+奶上+冰+咖啡","咖+奶酪70/100+牛奶350/450"]
+]},
+{s:"特调", bg:"#e9f5e4", bar:"#57a05a", items:[
+["虎斑橘","橙糖+黄油50+奶150+咖+冰+奶盖+皮332","—"]
+]}
+];
+
+var TAGS = ["全部","拿铁","美式","生椰","抹茶","茉莉","果类","珍珠","泰奶","冰沙","新品"];
+var state = {tag:"全部", query:""};
+
+var TOTAL = SERIES.reduce(function(n,g){ return n + g.items.length; }, 0);
+document.getElementById("head-sub").textContent = "共 " + TOTAL + " 款 · 点品名即可查看配方";
+
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+/* 标签过滤规则：按品名关键词或所属系列匹配 */
+function matchTag(group, item){
+  var name = item[0], s = group.s;
+  switch(state.tag){
+    case "全部": return true;
+    case "拿铁": return name.indexOf("拿铁") !== -1;
+    case "美式": return name.indexOf("美式") !== -1;
+    case "生椰": return s === "生椰" || name.indexOf("生椰") !== -1;
+    case "抹茶": return s === "抹茶" || name.indexOf("抹茶") !== -1;
+    case "茉莉": return s === "茉莉" || name.indexOf("茉莉") !== -1;
+    case "果类": return s === "果类";
+    case "珍珠": return s === "珍珠" || name.indexOf("珍珠") !== -1;
+    case "泰奶": return s === "泰奶" || name.indexOf("泰奶") !== -1;
+    case "冰沙": return s === "冰沙";
+    case "新品": return s === "新品" || s === "比较新";
+    default: return true;
+  }
+}
+
+var tagsEl = document.getElementById("tags");
+function renderTags(){
+  tagsEl.innerHTML = TAGS.map(function(t){
+    return '<button type="button" class="tag-btn' + (state.tag === t ? " active" : "") + '" data-tag="' + t + '">' + t + '</button>';
+  }).join("");
+  var btns = tagsEl.querySelectorAll(".tag-btn");
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener("click", function(){
+      state.tag = this.getAttribute("data-tag");
+      renderTags(); renderBlocks();
+    });
+  }
+}
+
+var blocksEl = document.getElementById("blocks");
+var emptyEl = document.getElementById("empty");
+var countLine = document.getElementById("count-line");
+
+function renderBlocks(){
+  var q = state.query.trim().toLowerCase();
+  var shown = 0, html = "";
+  SERIES.forEach(function(group, gi){
+    var items = group.items.filter(function(item){
+      if(!matchTag(group, item)) return false;
+      if(q && item[0].toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    if(!items.length) return;
+    shown += items.length;
+    html += '<section class="block" style="background:' + group.bg + '">'
+      + '<div class="block-head"><span class="block-bar" style="background:' + group.bar + '"></span>'
+      + '<h2>' + esc(group.s) + '</h2><span class="n">' + items.length + ' 款</span></div>'
+      + '<div class="btn-grid">'
+      + items.map(function(item){
+          var idx = group.items.indexOf(item);
+          return '<button type="button" class="item-btn" data-g="' + gi + '" data-i="' + idx + '">'
+            + esc(item[0])
+            + (group.isNew ? '<span class="new-badge">新</span>' : '')
+            + '</button>';
+        }).join("")
+      + '</div></section>';
+  });
+  blocksEl.innerHTML = html;
+  emptyEl.hidden = shown > 0;
+  var scope = state.tag === "全部" ? "全部配方" : state.tag;
+  countLine.innerHTML = "<b>" + esc(scope) + "</b>" + (q ? " · 搜索「" + esc(state.query.trim()) + "」" : "") + " · 共 " + shown + " 款";
+  var btns = blocksEl.querySelectorAll(".item-btn");
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener("click", function(){
+      var g = SERIES[+this.getAttribute("data-g")];
+      openSheet(g, g.items[+this.getAttribute("data-i")]);
+    });
+  }
+}
+
+/* 搜索：实时过滤品名 */
+var searchInput = document.getElementById("search");
+var clearBtn = document.getElementById("clear-search");
+searchInput.addEventListener("input", function(){
+  state.query = this.value;
+  clearBtn.classList.toggle("show", !!this.value);
+  renderBlocks();
+});
+clearBtn.addEventListener("click", function(){
+  searchInput.value = ""; state.query = "";
+  clearBtn.classList.remove("show"); renderBlocks(); searchInput.focus();
+});
+document.getElementById("empty-reset").addEventListener("click", function(){
+  state.tag = "全部"; state.query = ""; searchInput.value = "";
+  clearBtn.classList.remove("show"); renderTags(); renderBlocks();
+});
+
+/* 详情弹窗：冰（蓝）/ 热或备注（粉）/ 气泡版（紫）分色条 */
+var overlay = document.getElementById("overlay");
+/* 备注里不是热饮配方、只是说明的品名，粉条标「备注：」 */
+var NOTE_ONLY = {
+  "生椰杨枝甘露":1, "高钾可可椰子水":1, "高钾抹茶椰子水":1,
+  "轻椰茉莉拿铁":1, "椰青冰萃美式":1, "羽衣轻体果蔬茶":1,
+  "全冰经典拿铁":1, "全冰黑巧美式（香草）":1,
+  "紫葡萄茉莉冰奶":1, "小苹果茉莉冰奶":1,
+  "橙C茉莉冰奶":1, "秋山楂茉莉冰奶1122":1
+};
+function bar(cls, label, text){
+  return '<div class="bar ' + cls + '"><span class="bar-label">' + label + '</span>' + esc(text) + '</div>';
+}
+function openSheet(group, item){
+  var name = item[0], recipe = item[1], note = item[2];
+  document.getElementById("sheet-name").textContent = name;
+  var html = "";
+  if(recipe && recipe !== "—") html += bar("bar-ice", "冰：", recipe);
+  if(note && note !== "—"){
+    /* 备注里带气泡版的拆成紫条 */
+    var bubble = "", rest = note;
+    var bi = note.indexOf("气泡：");
+    if(bi !== -1){
+      bubble = note.slice(bi + 3);
+      rest = note.slice(0, bi).replace(/[；;]$/, "");
+    }
+    if(rest){
+      if(NOTE_ONLY[name]) html += bar("bar-hot", "备注：", rest);
+      else if(rest.indexOf("热：") === 0) html += bar("bar-hot", "热：", rest.slice(2));
+      else html += bar("bar-hot", "热：", rest);
+    }
+    if(bubble) html += bar("bar-bubble", "气泡版：", bubble);
+  }
+  document.getElementById("sheet-bars").innerHTML = html;
+  overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(){
+  overlay.classList.remove("open");
+  document.body.style.overflow = "";
+}
+document.getElementById("sheet-return").addEventListener("click", closeSheet);
+overlay.addEventListener("click", function(e){
+  if(!e.target.closest(".sheet") && e.target.id !== "sheet-return") closeSheet();
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && overlay.classList.contains("open")) closeSheet();
+});
+
+renderTags();
+renderBlocks();
+</script>
+</body>
+</html>
