@@ -282,7 +282,7 @@
   <h2>⏰ 任务提醒</h2>
   <div class="task-clock" id="task-clock">--:--:--</div>
   <div id="task-rows"></div>
-  <p class="modal-note">半点换抹布/擦冰铲/巡视客区 · 准点洗手（部分门店两小时一次）<br>消毒水每 3 小时更换 · 以门店单屏机提醒为准</p>
+  <p class="modal-note">每30分钟：换粉色抹布/擦冰铲/巡视客区（回来洗手）· 整点加洗手20秒（部分门店两小时一次）<br>消毒水每3小时更换 · 以门店单屏机提醒为准</p>
 </div></div>
 
 <div class="modal" id="quiz-modal"><div class="modal-card">
@@ -636,8 +636,8 @@ document.getElementById("tip-qr").addEventListener("click", function(){
   document.getElementById("tip-choose").hidden=false;
 });
 /* 任务：当前+接下来2个半点/准点 */
-var HALF_TASKS=[["换抹布","#fde3ec"],["擦冰铲","#e3ecf7"],["巡视客区","#dff3e4"],["补物料","#fff6d9"],["擦台面","#efe7fb"]];
-var HOUR_TASKS=[["洗手20秒","#fde3ec"],["换抹布","#e3ecf7"],["巡视客区","#dff3e4"],["查效期","#fff6d9"],["补物料","#efe7fb"]];
+var HALF_TASKS=[["换粉色抹布","#fde3ec"],["擦冰铲","#e3ecf7"],["巡视客区收垃圾","#dff3e4"],["回来洗手","#fff6d9"]];
+var HOUR_TASKS=[["洗手20秒","#fde3ec"],["换粉色抹布","#e3ecf7"],["擦冰铲","#dff3e4"],["巡视客区收垃圾","#fff6d9"]];
 function slotTasks(d){
   var list = d.getMinutes()===0 ? HOUR_TASKS.slice() : HALF_TASKS.slice();
   if(d.getHours()%3===0 && d.getMinutes()===0) list.push(["换消毒水","#fdebd3"]);
