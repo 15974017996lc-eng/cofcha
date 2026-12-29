@@ -39,7 +39,7 @@
   .search-box{
     display:flex;align-items:center;gap:9px;background:var(--card);
     border:1.5px solid var(--line);border-radius:999px;padding:0 8px 0 17px;box-shadow:var(--shadow-sm);
-    min-height:38px;
+    min-height:42px;
   }
   .search-box:focus-within{border-color:var(--green)}
   .search-box svg{flex:none;color:var(--ink-3)}
@@ -56,11 +56,11 @@
   .quick button{flex:1;min-height:36px;border:0;border-radius:18px;font-size:14px;font-weight:600;color:#4a3220}
   .quick button:active{transform:scale(.96)}
   .quick-search{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px;color:var(--ink-3)}
-  .quick-search button{min-height:21px;padding:0 7px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:11.5px;color:var(--ink-2)}
+  .quick-search button{min-height:23px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:12px;color:var(--ink-2)}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
   .tag-btn{
-    min-height:24px;padding:0 9px;border-radius:999px;border:1.5px solid var(--line);
-    background:var(--card);color:var(--ink-2);font-size:11.5px;font-weight:600;
+    min-height:27px;padding:0 11px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--card);color:var(--ink-2);font-size:12.5px;font-weight:600;
   }
   .tag-btn.active{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
   .count-line{margin:10px 2px 8px;color:var(--ink-3);font-size:12.5px}
@@ -72,12 +72,12 @@
   .block-bar{flex:none;width:4px;height:16px;border-radius:3px}
   .block-head h2{margin:0;font-size:13.5px;font-weight:800;letter-spacing:.03em}
   .block-head .n{color:var(--ink-3);font-size:13px;font-weight:600}
-  .btn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+  .btn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
   @media (max-width:379px){.btn-grid{grid-template-columns:repeat(4,1fr)}}
   @media (min-width:768px){.btn-grid{grid-template-columns:repeat(8,1fr)}}
   .item-btn{
-    position:relative;min-height:19px;padding:2px 1px;border:0;border-radius:6px;background:#fff;
-    font-size:9.5px;font-weight:600;line-height:1.15;color:var(--ink);
+    position:relative;min-height:23px;padding:3px 2px;border:0;border-radius:6px;background:#fff;
+    font-size:10.5px;font-weight:600;line-height:1.2;color:var(--ink);
     box-shadow:0 1px 3px rgba(90,60,30,.08);word-break:break-all;
     display:flex;align-items:center;justify-content:center;text-align:center;
   }
@@ -155,8 +155,8 @@
   .menu-pop button{min-width:88px;min-height:29px;border:0;border-radius:20px;background:#fff;box-shadow:0 4px 16px rgba(90,60,30,.16);font-size:11.5px;font-weight:600;color:#4a3220}
   /* 快捷功能大图标块 */
   .funcs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:9px}
-  .func-btn{position:relative;border:0;border-radius:10px;padding:6px 2px 5px;font-size:11.5px;font-weight:700;color:#4a3220;display:flex;flex-direction:column;align-items:center;gap:3px}
-  .func-btn .ic{font-size:17px;line-height:1}
+  .func-btn{position:relative;border:0;border-radius:11px;padding:8px 2px 7px;font-size:12.5px;font-weight:700;color:#4a3220;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .func-btn .ic{font-size:20px;line-height:1}
   .func-btn:active{transform:scale(.96)}
   /* 通用弹窗 */
   .modal{position:fixed;inset:0;z-index:90;background:rgba(40,26,14,.48);display:none;align-items:center;justify-content:center;padding:18px 14px}
@@ -173,17 +173,17 @@
   .task-row.now{background:#fde3ec}
   .task-time{flex:none;font-size:16px;font-weight:800;color:#4a3220;padding-top:3px}
   .task-chips{display:flex;flex-wrap:wrap;gap:7px}
-  .task-chip{border:0;min-height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;font-weight:600;color:#4a3220}
+  .task-chip{border:0;min-height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:600;color:#4a3220}
   .task-chip.done{opacity:.4;text-decoration:line-through}
   .task-none{color:var(--ink-3);font-size:13.5px;padding-top:4px}
   /* 打赏 */
   .tip-amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-  .tip-amounts button{min-height:40px;border:1.5px solid #f0c98a;border-radius:10px;background:#fff;font-size:13.5px;font-weight:800;color:#4a3220}
+  .tip-amounts button{min-height:44px;border:1.5px solid #f0c98a;border-radius:10px;background:#fff;font-size:13.5px;font-weight:800;color:#4a3220}
   .tip-amounts button small{display:block;font-size:11px;font-weight:600;color:var(--ink-3);margin-top:2px}
   .tip-qr{text-align:center}
   .tip-qr img{width:min(88vw,420px);border-radius:12px}
   /* 预制视图 */
-  .prep-btn{position:relative;min-height:20px;padding:2px 8px;border:0;border-radius:999px;background:#fff;font-size:10px;font-weight:600;color:var(--ink);box-shadow:0 1px 3px rgba(90,60,30,.08)}
+  .prep-btn{position:relative;min-height:25px;padding:4px 10px;border:0;border-radius:999px;background:#fff;font-size:11px;font-weight:600;color:var(--ink);box-shadow:0 1px 3px rgba(90,60,30,.08)}
   .prep-btn:active{transform:scale(.96)}
   .prep-grid{display:flex;flex-wrap:wrap;gap:5px}
   .back-home{display:block;margin:4px auto 12px;min-width:116px;min-height:31px;border:1.5px solid #d8c3a5;border-radius:8px;background:#fff;font-size:12.5px;font-weight:700;color:#4a3220}
