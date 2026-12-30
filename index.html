@@ -247,7 +247,7 @@
   </section>
 
   <p class="foot-note">一般都是先加糖（有鲜果除外），标毫升的用冰摇壶或奶缸。常温牛奶多50ml。仅供速记使用。</p>
-  <p class="foot-note">此网页仅为个人学习、交流使用<br>所有信息、配方均来源于网络<br>与任何品牌、企业、第三方机构无关<br>最后更新于：2026-12-29<br><span id="busuanzi_container_site_pv" style="display:none">总访问量 <span id="busuanzi_value_site_pv"></span> · 访客 <span id="busuanzi_value_site_uv"></span></span></p>
+  <p class="foot-note">此网页仅为个人学习、交流使用<br>所有信息、配方均来源于网络<br>与任何品牌、企业、第三方机构无关<br>最后更新于：2026-12-30<br><span id="busuanzi_container_site_pv" style="display:none">总访问量 <span id="busuanzi_value_site_pv"></span> · 访客 <span id="busuanzi_value_site_uv"></span></span></p>
 <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </div>
 
@@ -295,7 +295,7 @@
   <h2>⏰ 任务提醒</h2>
   <div class="task-clock" id="task-clock">--:--:--</div>
   <div id="task-rows"></div>
-  <p class="modal-note">半点：换粉色抹布 · 整点：洗手20秒/换抹布/擦冰铲/巡视客区<br>消毒水每3小时更换 · 以门店单屏机提醒为准</p>
+  <p class="modal-note">半点：换粉色抹布 · 整点：洗手20秒/换抹布/擦冰铲/巡视客区<br>消毒水 7/10/13/16/19/22 点更换（每3小时）· 以门店单屏机提醒为准</p>
 </div></div>
 
 <div class="modal" id="quiz-modal"><div class="modal-card">
@@ -326,6 +326,7 @@
 
 <div class="modal" id="log-modal"><div class="modal-card">
   <h2>更新日志</h2>
+  <div class="log-item"><b>2026-12-30</b>　换消毒水时间改为 7/10/13/16/19/22 点（每3小时一次）</div>
   <div class="log-item"><b>2026-12-29</b>　打烊细化为预打烊+打烊两部分（洗第一台咖啡机、物料转移、铲冰车冰在闭店前1小时，其余预打烊可按店内情况提前）：物料转移、冰车、料理机、杯架置物架、保鲜膜覆盖等；预制按官方指引核对修正、文字精简；任务修正为半点只换粉色抹布。如有误差或门店不同，欢迎小红书私聊我交流反馈</div>
   <div class="log-item"><b>2026-12-29</b>　新增开早/打烊/任务/预制/题库/打赏，按键缩小，补充细节</div>
   <div class="log-item"><b>2026-12-29</b>　茶饮配方助手上线，80 款配方全录入</div>
@@ -654,7 +655,7 @@ var HALF_TASKS=[["换粉色抹布","#fde3ec"]];
 var HOUR_TASKS=[["洗手20秒","#fde3ec"],["换粉色抹布","#e3ecf7"],["擦冰铲","#dff3e4"],["巡视客区收垃圾","#fff6d9"]];
 function slotTasks(d){
   var list = d.getMinutes()===0 ? HOUR_TASKS.slice() : HALF_TASKS.slice();
-  if(d.getHours()%3===0 && d.getMinutes()===0) list.push(["换消毒水","#fdebd3"]);
+  if(d.getHours()%3===1 && d.getMinutes()===0) list.push(["换消毒水","#fdebd3"]);
   return list;
 }
 function fmt(d){ return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
