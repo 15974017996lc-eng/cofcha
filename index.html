@@ -665,10 +665,9 @@ function renderTasks(){
   var rows="";
   for(var i=0;i<3;i++){
     var t=new Date(cur.getTime()+i*30*60000);
-    var isNow=i===0, expired=isNow && (now-cur)>10*60000;
+    var isNow=i===0;
     rows+='<div class="task-row'+(isNow?" now":"")+'"><div class="task-time">'+fmt(t)+'</div><div class="task-chips">'
-      + (expired ? '<span class="task-none">暂无任务</span>'
-        : slotTasks(t).map(function(x){ return '<button type="button" class="task-chip" style="background:'+x[1]+'">'+x[0]+'</button>'; }).join(""))
+      + slotTasks(t).map(function(x){ return '<button type="button" class="task-chip" style="background:'+x[1]+'">'+x[0]+'</button>'; }).join("")
       + '</div></div>';
   }
   document.getElementById("task-rows").innerHTML=rows;
