@@ -52,6 +52,8 @@
   }
   .clear-btn.show{display:flex}
   .notice{margin-top:10px;background:#fff6d9;border-radius:8px;padding:4px 9px;font-size:11.5px;color:#8a6414;text-align:center}
+  .notice-tip{position:relative;margin-top:6px;background:#fde3ec;border-radius:8px;padding:7px 28px 7px 10px;font-size:12px;line-height:1.65;color:#7a3a4a;text-align:left}
+  .notice-tip button{position:absolute;right:4px;top:4px;width:22px;height:22px;border:0;background:none;font-size:13px;color:#b07a8a;line-height:1}
   .quick{display:flex;gap:8px;margin-top:10px}
   .quick button{flex:1;min-height:36px;border:0;border-radius:18px;font-size:14px;font-weight:600;color:#4a3220}
   .quick button:active{transform:scale(.96)}
@@ -205,6 +207,7 @@
   </header>
 
   <div class="notice">📢 更新：打烊细化为预打烊+打烊两部分 · 如有误差或门店不同，欢迎小红书私聊我交流反馈</div>
+  <div class="notice-tip" id="notice-tip">❤️ 这个网站是我自己在网上一点点找资料、自己搭建的，制作不易。如果它对你有帮助，而且你有能力的话，可以点一下网站右上角的赞赏，多少都行。谢谢大家，你们的支持是我继续维护和更新的动力。<button type="button" id="notice-tip-close" aria-label="关闭公告">✕</button></div>
   <div class="funcs">
     <button type="button" class="func-btn" data-modal="open-modal" style="background:#dff3e4"><span class="ic">☀️</span>开早</button>
     <button type="button" class="func-btn" data-modal="close-modal" style="background:#e3ecf7"><span class="ic">🌙</span>打烊</button>
@@ -247,7 +250,7 @@
   </section>
 
   <p class="foot-note">一般都是先加糖（有鲜果除外），标毫升的用冰摇壶或奶缸。常温牛奶多50ml。仅供速记使用。</p>
-  <p class="foot-note">此网页仅为个人学习、交流使用<br>所有信息、配方均来源于网络<br>与任何品牌、企业、第三方机构无关<br>最后更新于：2026-12-30<br><span id="busuanzi_container_site_pv" style="display:none">总访问量 <span id="busuanzi_value_site_pv"></span> · 访客 <span id="busuanzi_value_site_uv"></span></span></p>
+  <p class="foot-note">此网页仅为个人学习、交流使用<br>所有信息、配方均来源于网络<br>与任何品牌、企业、第三方机构无关<br>最后更新于：2027-01-02<br><span id="busuanzi_container_site_pv" style="display:none">总访问量 <span id="busuanzi_value_site_pv"></span> · 访客 <span id="busuanzi_value_site_uv"></span></span></p>
 <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </div>
 
@@ -326,6 +329,7 @@
 
 <div class="modal" id="log-modal"><div class="modal-card">
   <h2>更新日志</h2>
+  <div class="log-item"><b>2027-01-02</b>　新增站内公告</div>
   <div class="log-item"><b>2026-12-30</b>　半点任务新增巡视客区收垃圾（半点：换粉色抹布+巡视客区收垃圾）</div>
   <div class="log-item"><b>2026-12-30</b>　换消毒水时间改为 10/13/16/19 点（每3小时一次，去掉7点和22点）</div>
   <div class="log-item"><b>2026-12-30</b>　换消毒水时间改为 7/10/13/16/19 点（每3小时一次，去掉22点）</div>
@@ -632,6 +636,9 @@ document.querySelectorAll(".modal").forEach(function(m){
 });
 document.getElementById("menu-btn").addEventListener("click", function(){
   document.getElementById("menu-pop").classList.toggle("open");
+});
+document.getElementById("notice-tip-close").addEventListener("click", function(){
+  document.getElementById("notice-tip").style.display="none";
 });
 document.querySelectorAll(".check-bar").forEach(function(b){
   b.addEventListener("click", function(){ b.classList.toggle("done"); });
